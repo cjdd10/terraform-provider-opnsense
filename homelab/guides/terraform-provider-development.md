@@ -295,8 +295,20 @@ attribute, change its type or restructure it, old state no longer fits. So:
 2. implement `UpgradeState()`, returning one upgrader per old version, which
    reads the old shape and writes the new one.
 
-Adding a new optional attribute doesn't need an upgrade: missing attributes
-read as null.
+Adding a new optional attribute doesn't strictly need an upgrade: missing
+attributes read as null. This repo's AGENTS.md still asks for a version bump
+and an upgrader for *any* schema change, which also records the change in
+state (`schema_version`).
+
+How an upgrade runs: OpenTofu sees the stored `schema_version` is older and
+sends the old JSON to `UpgradeResourceState` before anything else. The
+Framework decodes it with the upgrader's `PriorSchema`, **silently dropping
+attributes that schema doesn't have**, and the upgrader returns the new shape.
+Then `Read` runs as usual. So an attribute an upgrader can't compute can stay
+null, and `Read` fills it in from the API. Dropping unknown attributes also
+lets state written by another provider with extra attributes upgrade cleanly
+(browningluke's `type` in [0004](../changes/0004-unbound-forward-type.md)).
+Keep each prior schema frozen in code: only its attribute types matter.
 
 ## 7. Logging and debugging
 
