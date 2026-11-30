@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/biptec/opnsense-go/pkg/api"
 	apiacme "github.com/biptec/opnsense-go/pkg/acmeclient"
+	"github.com/biptec/opnsense-go/pkg/api"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
