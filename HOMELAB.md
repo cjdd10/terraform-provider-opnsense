@@ -87,7 +87,10 @@ mise exec -- go test ./...  # unit tests, no OPNsense needed
 
 Acceptance tests (`make testacc`) **create and delete real objects**: run
 them only against a throwaway OPNsense test VM, never against the
-homelab's firewall.
+homelab's firewall. There's no such VM yet, so changes are checked with unit
+tests and a read-only trial against the firewall, and interface assignment
+writes are refused on OPNsense 26.7.6+ until a VM can test them
+([homelab/changes/0008](homelab/changes/0008-interface-assignments-26-7-6.md#4-lifting-the-refusal-what-a-test-vm-would-give)).
 
 ## Releases
 

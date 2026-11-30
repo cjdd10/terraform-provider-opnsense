@@ -13,6 +13,7 @@ import (
 	"github.com/biptec/opnsense-go/pkg/opnsense"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
@@ -69,6 +70,10 @@ func (r *assignmentResource) Create(ctx context.Context, req resource.CreateRequ
 	var data assignmentResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	if refusal := assignmentWriteRefusal(ctx, r.client); refusal != "" {
+		resp.Diagnostics.AddError(assignmentWritesRefusedSummary, refusal)
 		return
 	}
 
@@ -173,6 +178,11 @@ func (r *assignmentResource) Update(ctx context.Context, req resource.UpdateRequ
 		return
 	}
 
+	if refusal := assignmentWriteRefusal(ctx, r.client); refusal != "" {
+		resp.Diagnostics.AddError(assignmentWritesRefusedSummary, refusal)
+		return
+	}
+
 	assignment, err := convertAssignmentSchemaToStruct(&data)
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid Interface Assignment", err.Error())
@@ -205,6 +215,10 @@ func (r *assignmentResource) Delete(ctx context.Context, req resource.DeleteRequ
 		)
 		return
 	}
+	if refusal := assignmentWriteRefusal(ctx, r.client); refusal != "" {
+		resp.Diagnostics.AddError(assignmentWritesRefusedSummary, refusal)
+		return
+	}
 	if err := r.client.Interfaces().DeleteAssignment(ctx, data.Id.ValueString()); err != nil {
 		resp.Diagnostics.AddError("Unable to Delete Interface Assignment", err.Error())
 	}
@@ -215,6 +229,29 @@ func (r *assignmentResource) ImportState(ctx context.Context, req resource.Impor
 }
 
 func (r *assignmentResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	// Any create, update or destroy is refused on OPNsense 26.7.6+ at plan
+	// time (assignment_version_guard.go), so it fails in review, not mid-apply.
+	// A plan with no changes (an import, a refresh) passes. r.client is nil
+	// before the provider is configured, e.g. during validation.
+	changes := req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || !req.Plan.Raw.Equal(req.State.Raw)
+	if changes && r.client != nil {
+		if refusal := assignmentWriteRefusal(ctx, r.client); refusal != "" {
+			resp.Diagnostics.AddError(assignmentWritesRefusedSummary, refusal)
+			return
+		}
+	}
+	// A new assignment can't take an identifier OPNsense reserves. This used
+	// to be a config validator, which also refused importing the existing
+	// lan, wan and optN assignments.
+	if req.State.Raw.IsNull() && !req.Plan.Raw.IsNull() {
+		var identifier types.String
+		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("identifier"), &identifier)...)
+		if !identifier.IsNull() && !identifier.IsUnknown() && isReservedAssignmentIdentifier(identifier.ValueString()) {
+			resp.Diagnostics.AddAttributeError(path.Root("identifier"), "Reserved Interface Identifier",
+				fmt.Sprintf("A new assignment can't use the identifier %q: OPNsense reserves lan, wan and optN. Import an existing assignment instead.", identifier.ValueString()))
+			return
+		}
+	}
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
