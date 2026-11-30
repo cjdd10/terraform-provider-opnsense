@@ -14,6 +14,7 @@ func Resources(context.Context) []func() resource.Resource {
 		newBackendResource,
 		newServerResource,
 		newHealthcheckResource,
+		newErrorfileResource,
 		newACLResource,
 		newActionResource,
 	}
@@ -28,6 +29,7 @@ func DataSources(context.Context) []func() datasource.DataSource {
 		newBackendDataSource,
 		newServerDataSource,
 		newHealthcheckDataSource,
+		newErrorfileDataSource,
 		newACLDataSource,
 		newActionDataSource,
 	}

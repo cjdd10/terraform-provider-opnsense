@@ -24,6 +24,12 @@ Reads an OPNsense HAProxy ACL.
 - `id` (String) The ID of this resource.
 - `name` (String)
 - `negate` (Boolean)
+- `path` (String)
+- `path_beg` (String)
+- `path_dir` (String)
+- `path_end` (String)
+- `path_reg` (String)
+- `path_sub` (String)
 - `ssl_fc_sni` (String)
 - `ssl_hello_type` (String)
 - `ssl_sni` (String)

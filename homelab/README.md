@@ -28,6 +28,7 @@ Numbered in the order the PRs were opened.
 | [0004](changes/0004-unbound-forward-type.md) | [#4](https://github.com/cjdd10/terraform-provider-opnsense/pull/4), [opnsense-go#1](https://github.com/cjdd10/opnsense-go/pull/1) | `type` (query or DoT) on `opnsense_unbound_forward`, writes routed to the matching endpoint, state upgrade |
 | [0005](changes/0005-registry-followups.md) | [#5](https://github.com/cjdd10/terraform-provider-opnsense/pull/5) | Docs: the Pages deploy check settled; lock-file and `replace-provider` lessons from moving the homelab onto the fork |
 | [0006](changes/0006-acme-cloudflare.md) | [#6](https://github.com/cjdd10/terraform-provider-opnsense/pull/6), [opnsense-go#2](https://github.com/cjdd10/opnsense-go/pull/2) | ACME: Cloudflare DNS-01 validations (write-only token), three more action types |
+| [0007](changes/0007-haproxy-errorfiles-forwarding.md) | [#7](https://github.com/cjdd10/terraform-provider-opnsense/pull/7), [opnsense-go#3](https://github.com/cjdd10/opnsense-go/pull/3) | HAProxy: error-file resource and links, backend forwarding headers, `path*` ACL values |
 
 ## The registry
 

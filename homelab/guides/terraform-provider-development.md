@@ -296,9 +296,13 @@ attribute, change its type or restructure it, old state no longer fits. So:
    reads the old shape and writes the new one.
 
 Adding a new optional attribute doesn't strictly need an upgrade: missing
-attributes read as null. This repo's AGENTS.md still asks for a version bump
-and an upgrader for *any* schema change, which also records the change in
-state (`schema_version`).
+attributes read as null. This repo's AGENTS.md asks for a version bump and
+an upgrader for *any* schema change, but biptec's own history doesn't bump
+for purely additive attributes (the HAProxy backend gained 16 at once in
+`7364456`, still `Version: 1`). Here: bump when an attribute changes type,
+shape or meaning, or when old state needs translating; for additions,
+follow the resource's history ([0007](../changes/0007-haproxy-errorfiles-forwarding.md);
+0004 and 0006 bumped anyway, which is harmless).
 
 How an upgrade runs: OpenTofu sees the stored `schema_version` is older and
 sends the old JSON to `UpgradeResourceState` before anything else. The
