@@ -473,7 +473,16 @@ it. It must be HTTPS; a throwaway CA is trusted through `SSL_CERT_FILE`
 A lock file made on one machine has to work on the others (ops-fedora is
 `linux_amd64`, the CI runner `linux_arm64`, the Mac `darwin_arm64`). After
 changing provider or version, `tofu providers lock -platform=…` for each
-platform fills in all the hashes.
+platform fills in all the hashes. It won't **move** a provider that's
+already locked to a new version, though ("locked provider … does not match
+configured version constraint"): remove that provider's block from the lock
+file first (or the whole file, if it's the only one), or run
+`tofu init -upgrade` before `providers lock`.
+
+`tofu init` and `tofu plan` also install every provider the **state** names,
+not only the configuration's. So after changing a provider's source, the old
+one keeps being installed until `tofu state replace-provider` rewrites the
+state.
 
 ### Versions
 

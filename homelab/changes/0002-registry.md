@@ -256,6 +256,9 @@ change-detection job and skipped its tests.
   `GITHUB_TOKEN` should start Pages' own build; the second release checks
   that (the first one comes before Pages is on). If it doesn't, the fix is a
   `gh api -X POST repos/{repo}/pages/builds` step with `pages: write`.
+  *Checked on `v0.29.45-cjdd.2` ([0005](0005-registry-followups.md)): the
+  job pushed `gh-pages` at 10:59:05 and `pages-build-deployment` started at
+  10:59:07, so no step is needed.*
 - **A way to unpublish a version.** Rare and risky for lock files; by hand on
   gh-pages (the README says how).
 - **A network mirror** (`provider_installation { network_mirror {} }`), the
