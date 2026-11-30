@@ -1,0 +1,24 @@
+{
+  "versions": [
+    {
+      "version": "0.29.45-cjdd.1",
+      "protocols": [
+        "6.0"
+      ],
+      "platforms": [
+        {
+          "os": "darwin",
+          "arch": "arm64"
+        },
+        {
+          "os": "linux",
+          "arch": "amd64"
+        },
+        {
+          "os": "linux",
+          "arch": "arm64"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "protocols": [
+    "6.0"
+  ],
+  "os": "linux",
+  "arch": "amd64",
+  "filename": "terraform-provider-opnsense_0.29.45-cjdd.1_linux_amd64.zip",
+  "download_url": "https://github.com/cjdd10/terraform-provider-opnsense/releases/download/v0.29.45-cjdd.1/terraform-provider-opnsense_0.29.45-cjdd.1_linux_amd64.zip",
+  "shasums_url": "https://github.com/cjdd10/terraform-provider-opnsense/releases/download/v0.29.45-cjdd.1/terraform-provider-opnsense_0.29.45-cjdd.1_SHA256SUMS",
+  "shasums_signature_url": "https://github.com/cjdd10/terraform-provider-opnsense/releases/download/v0.29.45-cjdd.1/terraform-provider-opnsense_0.29.45-cjdd.1_SHA256SUMS.sig",
+  "shasum": "4ab7b4dd1d37a36f35c1a49368891da07da80da289a36d995fec8883f2ab4dcb",
+  "signing_keys": {
+    "gpg_public_keys": [
+      {
+        "key_id": "6CCD50BF4310DFD0",
+        "ascii_armor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nmQINBGsNRYkBEADGvD3+yN6r9D0qu9gJaIrTwMVn6XbEaZSjWXSCINySpLmbMTRP\nV4ZY2p1OlVVzh9NxCj8xTynWRTTMSttnbtd4TYKC3SXsTAqS3tgO/PHNDYYnduyp\nYQ5UaEwiEdhpn33ZpLIxhvTFp7sM3TDf2R62Yprbr0ChYn05rjnawJWje2v8tT2i\nPvgzws6Aj0ex7bvJsVsw3os4e8u9+cEuARCj6MSzVD1ieaI6FFuE1W9Rka6QXGa/\nz/7V1XwQmi+kA0lA4E2sHVcS/ruYERVQa49LFxzk85fvrKg1ypCoyM57Gv6gdWLU\nEI3+AOVWgpIof64Xu4amh/PzpLEr+mDprB8A0RGJi4vnGwa9rKVsZuU18Xi8AB21\n4dEJhTbRqtMv6i/6JAGH81SKLsI3Y/Ba+eQwXYaodhwG63mjFxf3rBpQ87tt/5c8\n3VnK/L/3RZHkt3zCr5/XXze1++ImwPeGWjD2hUMxrYBoPFWHUnMQidKUMlUUZGDB\n3nczoZ5E8XZ8otFVt0WD6MHMNjg0oFfHlEKcNYR+KlCkhjl4PZLQ2luymTOR7VlZ\nkKOUkEDYzxIK3BCmlnrAyASK1F37sd+qYiyD6r3eHZtbup9rb5+4FnN7/80EFVlK\nsWimthxIbYznSvamjriqyDBHT8JUQC7xbuwfkVPhHEen1vPHG2j/v3C5bQARAQAB\ntF90ZXJyYWZvcm0tcHJvdmlkZXItb3Buc2Vuc2UgKGNqZGQxMCByZWxlYXNlIHNp\nZ25pbmcpIDw0MjMwMzk1NitjamRkMTBAdXNlcnMubm9yZXBseS5naXRodWIuY29t\nPokCUQQTAQoAOxYhBPiqr3mLp/D2bVg1B2zNUL9DEN/QBQJrDUWJAhsDBQsJCAcC\nAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEGzNUL9DEN/QMF8P/2vHNQIOcO9zQOSS\ntQCE3s3KnJm86zl+52fxDvuXXI1OF9P2ncLUMjhx00WCZh/o1XtKIOjMHOMElaTD\ny2FF9EiZOBZw7pVS7QMPHX9xjszzi8IHmPVyrab88GJVnJhCDxg/R0uKCw3WV87y\nzbP8agyP+y2VSvODuUCDY30EfXpykyg1s6ZthSzKPYZV84HKD+7d48MmIFi6d5tS\nAXxnhcpUF5D/LKkQ5FqXPI8ciJy4B7A3MDOYBQvO6XNjTJL0XDryUMs1aPyxCrFp\ngDtaDd5b1b1GtYzeqac/sXOXYFVZ67EXZE5wZQ6RL/mFxLeSftUQVJWtuhbwYTNE\nfQ/Mt8iXPCkHShUZ6ec1oc2Tl3rS74kRq70OMjB3vODi6UCRrLdiiZHcp8CdRFRe\nZ9tiMLw7KgSbexBTOs3YwT69Q//4dz49QyaCkqJKQ/4oW5DtMPnTqc974qUlQxO7\n+8k2C6nY/nDuR8ZxORo/b0VnYN377yxqX+uCDJrQHYl8WWz1jW3phC2JO9f09aGj\nQSjIyMbHyomWUg2sWLxSZgMnFbpyVzU55zJzOvuA6OT5SixLs3qe6upiNkK+19/G\nqY6CQXtmU8nv09iyWyjeuQsOxA4AMWjhy3sM2s0veV97lzzeqY98JiRMkJZ+Lcmj\nyCpIm5dcjfwSKlu2bS5lyMhtRA0J\n=qqZe\n-----END PGP PUBLIC KEY BLOCK-----\n"
+      }
+    ]
+  }
+}
