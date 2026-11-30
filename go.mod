@@ -88,3 +88,5 @@ require (
 	gopkg.in/yaml.v2 v2.3.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/biptec/opnsense-go => github.com/cjdd10/opnsense-go v0.0.0-20261120223100-a512b599bb1a
