@@ -27,6 +27,7 @@ is built, and one document per pull request.
 |---|---|---|
 | `main` | Exactly biptec's `main` | Fast-forward from biptec only. Never commit here |
 | `homelab` | `main` plus this fork's changes. The default branch; releases are cut from it | Pull requests |
+| `gh-pages` | The registry's files, served by GitHub Pages at `registry.kaientai.xyz` ([homelab/registry/](homelab/registry/README.md)). No code, no shared history | The release workflow's `registry` job only |
 
 Work goes on a topic branch off `homelab` and comes back as a pull request
 against `homelab` **in this repo**. `gh pr create` on a fork targets the
@@ -69,9 +70,10 @@ git describe --tags main            # the biptec release main is now on
 
 Then a pull request merging `main` into `homelab`. Conflicts are most likely
 in the files this fork changes: [go.mod](go.mod) and `go.sum` (keep the
-`replace`), [.goreleaser.yml](.goreleaser.yml) (keep the three targets) and
+`replace`), [.goreleaser.yml](.goreleaser.yml) (keep the three targets),
 [.github/workflows/release.yml](.github/workflows/release.yml) (keep
-`homelab`). Sync `opnsense-go` first if the new biptec provider needs a newer
+`homelab` and the `registry` job) and [Makefile](Makefile) (keep the
+`homelab/registry` line in `python-test`). Sync `opnsense-go` first if the new biptec provider needs a newer
 client.
 
 ## Building and testing
@@ -91,10 +93,20 @@ homelab's firewall.
 
 The [release workflow](.github/workflows/release.yml) runs by hand
 (**Actions → Release → Run workflow** on `homelab`, with the tag as input).
-goreleaser builds `linux_amd64`, `linux_arm64` and `darwin_arm64`, signs
-`SHA256SUMS` with the GPG key in the repo secrets `GPG_PRIVATE_KEY` and
-`PASSPHRASE`, and publishes a GitHub release. A later step publishes it to
-the registry at `registry.kaientai.xyz` (GitHub Pages).
+Two jobs run, in order:
+
+1. **goreleaser** builds `linux_amd64`, `linux_arm64` and `darwin_arm64`,
+   signs `SHA256SUMS` with the GPG key in the repo secrets `GPG_PRIVATE_KEY`
+   and `PASSPHRASE`, and publishes a GitHub release.
+2. **registry** downloads that release, checks its signature against
+   [homelab/registry/signing-key.asc](homelab/registry/signing-key.asc), and
+   adds it to the registry's files on `gh-pages`, which GitHub Pages serves at
+   `registry.kaientai.xyz`. If only this job fails, **Re-run failed jobs**
+   repeats it safely.
+
+Details: [homelab/registry/README.md](homelab/registry/README.md). The key
+itself, its backup and the Pages setup are on the homelab side
+(`opnsense/docs/terraform-provider-registry.md` in the homelab repo).
 
 ### GitHub Actions on this fork
 

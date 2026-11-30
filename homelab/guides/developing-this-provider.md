@@ -256,7 +256,9 @@ trials used:
 
 ## 7. Pitfalls seen so far
 
-All four from the homelab's read-only trial of biptec 0.29.45:
+The first five are from the homelab's read-only trial of biptec 0.29.45;
+the rest from setting up releases and the registry
+([0002](../changes/0002-registry.md)).
 
 | Symptom | Cause | Layer |
 |---|---|---|
@@ -265,12 +267,18 @@ All four from the homelab's read-only trial of biptec 0.29.45:
 | Read fails: `cannot unmarshal object into … dhcprejectfrom of type string` | The client declares an option list as a string | opnsense-go |
 | Plan shows `+ "IPv4"` on 8 aliases | Provider default `["IPv4"]` where OPNsense stores nothing | Provider (or the user's config) |
 | Plan is clean but an ACL's match value imports as `null` | The value field isn't modelled for that expression | Provider |
+| `dist/` has no `…_manifest.json` after a goreleaser run | goreleaser only uploads it to the release (`release.extra_files`); take it from the release, or copy `terraform-registry-manifest.json` | Release |
+| The lock file has 4 `zh:` hashes for 3 platforms | Expected: one per line of the signed `SHA256SUMS`, the manifest included | Release |
+| `/.well-known/terraform.json` is 404 on GitHub Pages | Jekyll (on by default) drops dot-folders; `gh-pages` needs a `.nojekyll` file | Registry |
+| Two exports of the same GPG secret key differ byte for byte | gpg re-encrypts the key with a fresh salt on every export; export once and use that copy everywhere | Release |
+| A workflow input could inject shell code | `${{ inputs.x }}` inside `run:` is pasted into the script before the shell runs; pass it through `env:` | CI |
 
 ## 8. Tests in this fork
 
 - `mise exec -- make test` (unit, no OPNsense): run it on every change.
 - `mise exec -- make check`: format, unit tests, vet, staticcheck, the
-  Python script tests. The `quality.yml` workflow runs the same.
+  Python script tests (biptec's `scripts/` and this fork's
+  `homelab/registry/`). The `quality.yml` workflow runs the same.
 - Acceptance tests: only against the OPNsense test VM. Use `-p 1` (the
   Makefile does): the tests share one instance.
 - biptec's CI also assigns every service package to a test shard

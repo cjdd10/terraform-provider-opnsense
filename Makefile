@@ -19,6 +19,7 @@ test:
 
 python-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s homelab/registry -p 'test_*.py'
 
 testacc:
 ifdef PKG
