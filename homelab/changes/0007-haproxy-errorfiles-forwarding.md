@@ -144,8 +144,9 @@ it. Do that change by hand, watching the UIs.
 
 ## After this PR
 
-1. Merge opnsense-go#3, move the `replace` to its merge commit, merge this
-   PR, release `v0.29.45-cjdd.4`.
+1. Merge this PR (opnsense-go#3 is merged; the `replace` points at its merge
+   commit `4200283`, the same tree as the branch head used while it was
+   open), then release `v0.29.45-cjdd.4`.
 2. Homelab: `haproxy.tf` importing the 17 objects, planning 0 changes.
 
 ## Concepts in this PR
