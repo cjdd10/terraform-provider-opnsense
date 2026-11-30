@@ -236,3 +236,57 @@ resource "opnsense_haproxy_frontend" "tls" {
 data "opnsense_haproxy_acl" "sni" { id = opnsense_haproxy_acl.sni.id }
 `, description, listenPort)
 }
+
+// An error file linked from a frontend and a backend, the backend's
+// forwarding headers, and a path_beg ACL (cjdd10 fork, change 0007).
+func TestAccHAProxyErrorfilesForwardingAndPathACL(t *testing.T) {
+	config := func(forward bool) string {
+		return fmt.Sprintf(`
+resource "opnsense_haproxy_errorfile" "test" {
+  name    = "tf-acc-errorfile"
+  code    = "403"
+  content = "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nforbidden\n"
+}
+
+resource "opnsense_haproxy_backend" "test" {
+  name              = "tf-acc-forwarding"
+  mode              = "http"
+  forward_for       = %[1]t
+  forwarded_header  = %[1]t
+  linked_errorfiles = [opnsense_haproxy_errorfile.test.id]
+}
+
+resource "opnsense_haproxy_frontend" "test" {
+  name              = "tf-acc-errorfiles"
+  bind              = ["127.0.0.1:18081"]
+  mode              = "http"
+  default_backend   = opnsense_haproxy_backend.test.id
+  linked_errorfiles = [opnsense_haproxy_errorfile.test.id]
+}
+
+resource "opnsense_haproxy_acl" "test" {
+  name       = "tf-acc-path-beg"
+  expression = "path_beg"
+  path_beg   = "/.well-known/acme-challenge/"
+}
+`, forward)
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() { haproxyPreCheck(t) }, ProtoV6ProviderFactories: acctest.ProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config(true), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("opnsense_haproxy_errorfile.test", "code", "403"),
+				resource.TestCheckResourceAttr("opnsense_haproxy_backend.test", "forward_for", "true"),
+				resource.TestCheckResourceAttr("opnsense_haproxy_backend.test", "forwarded_header", "true"),
+				resource.TestCheckResourceAttr("opnsense_haproxy_frontend.test", "linked_errorfiles.#", "1"),
+				resource.TestCheckResourceAttr("opnsense_haproxy_acl.test", "path_beg", "/.well-known/acme-challenge/"),
+			)},
+			{ResourceName: "opnsense_haproxy_errorfile.test", ImportState: true, ImportStateVerify: true},
+			{ResourceName: "opnsense_haproxy_acl.test", ImportState: true, ImportStateVerify: true},
+			{Config: config(false), Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("opnsense_haproxy_backend.test", "forward_for", "false"),
+				resource.TestCheckResourceAttr("opnsense_haproxy_backend.test", "forwarded_header", "false"),
+			)},
+		},
+	})
+}

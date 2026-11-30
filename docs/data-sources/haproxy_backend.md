@@ -23,6 +23,9 @@ Reads an OPNsense HAProxy backend.
 - `custom_options` (String)
 - `description` (String)
 - `enabled` (Boolean)
+- `forward_for` (Boolean)
+- `forwarded_header` (Boolean)
+- `forwarded_header_parameters` (Set of String)
 - `ha_policy` (String)
 - `health_check` (String)
 - `health_check_enabled` (Boolean)
@@ -30,6 +33,7 @@ Reads an OPNsense HAProxy backend.
 - `health_check_proxy_protocol` (String)
 - `health_check_rise` (Number)
 - `id` (String) The ID of this resource.
+- `linked_errorfiles` (Set of String)
 - `linked_servers` (Set of String)
 - `mode` (String)
 - `name` (String)

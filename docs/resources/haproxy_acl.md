@@ -17,7 +17,7 @@ Manages an OPNsense HAProxy ACL. The `ssl_sni*` expressions are suitable for SNI
 
 ### Required
 
-- `expression` (String) HAProxy ACL expression selector, for example `ssl_sni`, `ssl_sni_reg`, `ssl_hello_type`, or `custom_acl`.
+- `expression` (String) HAProxy ACL expression selector, for example `ssl_sni`, `ssl_sni_reg`, `ssl_hello_type`, `path_beg`, or `custom_acl`. Set the value in the attribute of the same name.
 - `name` (String) Unique HAProxy ACL name.
 
 ### Optional
@@ -26,6 +26,12 @@ Manages an OPNsense HAProxy ACL. The `ssl_sni*` expressions are suitable for SNI
 - `custom_acl` (String) Raw custom ACL expression.
 - `description` (String) Optional description.
 - `negate` (Boolean) Whether to negate the ACL. Defaults to `false`.
+- `path` (String) Exact path for the `path` expression.
+- `path_beg` (String) Path prefix for the `path_beg` expression, e.g. `/.well-known/acme-challenge/`.
+- `path_dir` (String) Path directory for the `path_dir` expression.
+- `path_end` (String) Path suffix for the `path_end` expression.
+- `path_reg` (String) Path regular expression for the `path_reg` expression.
+- `path_sub` (String) Path substring for the `path_sub` expression.
 - `ssl_fc_sni` (String) Exact SNI value for the `ssl_fc_sni` expression.
 - `ssl_hello_type` (String) TLS hello type used by the `ssl_hello_type` expression. Defaults to `x1` (client hello), matching OPNsense.
 - `ssl_sni` (String) Exact ClientHello SNI value for the `ssl_sni` expression.

@@ -26,6 +26,7 @@ Reads an OPNsense HAProxy frontend.
 - `ha_policy` (String)
 - `id` (String) The ID of this resource.
 - `linked_actions` (Set of String)
+- `linked_errorfiles` (Set of String)
 - `mode` (String)
 - `name` (String)
 - `ssl_certificates` (Set of String)
