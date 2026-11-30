@@ -169,8 +169,9 @@ would be a token rotation; see "After this PR".
 
 ## After this PR
 
-1. Merge opnsense-go#2, move this PR's `replace` to its merge commit, merge
-   this PR, release `v0.29.45-cjdd.3`.
+1. Merge this PR (opnsense-go#2 is merged; the `replace` points at its merge
+   commit `c1d0791`, the same tree as the branch commit used while it was
+   open), then release `v0.29.45-cjdd.3`.
 2. Homelab: import the ACME objects (no token in config), plan 0 changes.
 3. Later, rotating the Cloudflare token through Terraform: the token from
    `cloudflare/tokens/` (or SOPS) as an ephemeral input to `dns_cf_token`,
