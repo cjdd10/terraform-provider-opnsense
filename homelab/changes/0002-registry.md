@@ -166,18 +166,34 @@ picks an existing or a new `gh-pages`.
 
 ## 4. `homelab/registry/signing-key.asc`: the public key
 
-**What.** The ASCII-armored public half of the fork's signing key (RSA
-4096, no expiry). The owner creates the key with the homelab repo's
-`provider-signing-key.sh`, which puts the private half in this repo's Actions
-secrets and a backup in SOPS, and writes this file. _Added to this PR once the
-key exists; the PR mustn't be merged without it, or the first release's
-`registry` job fails._
+**What.** The ASCII-armored public half of the fork's signing key:
+
+| | |
+|---|---|
+| Fingerprint | `F8AAAF798BA7F0F66D5835076CCD50BF4310DFD0` |
+| Key ID (what `tofu init` prints) | `6CCD50BF4310DFD0` |
+| Type | RSA 4096, sign and certify, no expiry |
+| User ID | `terraform-provider-opnsense (cjdd10 release signing)` and the account's GitHub noreply address |
+
+The owner created it on 2026-11-30 with the homelab repo's
+`provider-signing-key.sh`, which put the private half in this repo's Actions
+secrets (`GPG_PRIVATE_KEY`, `PASSPHRASE`), a backup in SOPS, and wrote this
+file.
+
+**How the pieces relate.** A GPG key is a pair: the private half makes
+signatures, the public half checks them. A *fingerprint* is a hash of the
+public key (40 hex digits) and identifies it exactly; the *key ID* is its last
+16 digits, shorter but still unique in practice. goreleaser signs with the
+private half (imported from the secrets); `build_registry.py` checks against
+this file before publishing, and copies it into every download file, where
+`tofu init` uses it.
 
 **Why no expiry.** OpenTofu refuses a signature by an expired key, and it
 checks each version against the key stored with that version, so an expiry
 would one day break installing every old version at once.
 
-**Review:** the fingerprint in the PR matches what the script printed.
+**Review:** the fingerprint above matches what the script printed when you
+ran it, and `gpg --show-keys homelab/registry/signing-key.asc` shows the same.
 
 ## 5. Documentation
 
@@ -206,6 +222,8 @@ one.
 | `tofu init`, source `registry.kaientai.xyz/cjdd/opnsense`, redirected by a `host` block | Same |
 | `tofu providers lock` for the 3 platforms | 3 `h1:` + 4 `zh:` (every `SHA256SUMS` line); the `zh:` values equal `SHA256SUMS` |
 | `tofu providers schema -json` | The installed binary runs: 118 resources |
+| `build_registry.py` with the real `signing-key.asc` against that throwaway-signed release | Refused: *not a valid signature … by key F8AAAF79…10DFD0*: it reads the real key and accepts no other |
+| The real key | One public key, no private part; its fingerprint equals the SOPS backup's; `GPG_PRIVATE_KEY` and `PASSPHRASE` are set on the fork |
 
 Then each attack, with a fresh root and no lock file:
 
