@@ -241,7 +241,10 @@ After a refusal (checked for the last two rows), `.terraform/` held no
 provider binary, only an install lock file, and no `.terraform.lock.hcl` was
 written.
 
-No CI ran on this PR: Actions is still off on the fork.
+CI on this PR (corrected in [0003](0003-actions-registration.md): this
+first said no CI ran, as Actions seemed to be off): Quality, Go Generate Check
+and Workflow Linting passed; biptec's PR Tests (Tier 1) ran its
+change-detection job and skipped its tests.
 
 ## What was deliberately left out
 

@@ -110,19 +110,40 @@ itself, its backup and the Pages setup are on the homelab side
 
 ### GitHub Actions on this fork
 
-Turning Actions on for the fork (the Actions tab) enables every workflow.
-Most of biptec's need its OPNsense VM images and would only fail or waste
-runner time here, so after turning Actions on, disable them (this is
-per-repo state, not in git, so it survives syncs):
+Actions is on here (all actions allowed, `GITHUB_TOKEN` read-only by default:
+`release.yml` asks for `contents: write` itself). `quality.yml`,
+`go-generate-check.yml`, `workflow-lint.yml` and `release.yml` are meant to
+run. biptec's others need its private OPNsense VM image and would only fail
+here, so they're disabled. That's per-repo state, not in git, so it survives
+syncs.
+
+**GitHub only lists a workflow once it has seen it**: the first time an event
+triggers it, or when a push to the default branch changes the file. Until
+then `gh workflow disable` answers 404, so a workflow can't be disabled before
+its first run. This loop disables whichever are listed and skips the rest:
 
 ```sh
 for w in build-opnsense-image.yml terraform-test.yml terraform-test-pr.yml terraform-test-prerelease.yml; do
-  gh workflow disable "$w" --repo cjdd10/terraform-provider-opnsense
+  gh workflow disable "$w" --repo cjdd10/terraform-provider-opnsense 2>/dev/null && echo "disabled $w"
 done
+gh workflow list --all --repo cjdd10/terraform-provider-opnsense   # check
 ```
 
-`terraform-test-prerelease.yml` matters most: it runs the acceptance suite on
-every `v*` tag push, release tags included. `quality.yml`,
-`go-generate-check.yml`, `workflow-lint.yml` and `release.yml` stay on. In
-`cjdd10/opnsense-go`, disable `go-test.yml`, `go-test-pr.yml` and
-`go-test-prerelease.yml` the same way.
+Run it again whenever one of them shows up in **Actions** with a failed run.
+When each can fire:
+
+| Workflow | Trigger | Here |
+|---|---|---|
+| `terraform-test-pr.yml` | pull requests | Disabled (2026-11-30) |
+| `terraform-test.yml` | a push to `main` touching code | The next sync from biptec: one failed run, then disable it |
+| `build-opnsense-image.yml` | a push to `main` touching `scripts/upgrade-opnsense.py`; weekly schedule; by hand | A sync or the schedule, the same way |
+| `terraform-test-prerelease.yml` | a `v*` tag push | **Not our releases**: goreleaser creates the tag through the API with `GITHUB_TOKEN`, and events caused by that token don't start workflows. Only a tag pushed by hand |
+
+A failed run of these touches nothing: it stops when it can't fetch biptec's
+image.
+
+In `cjdd10/opnsense-go`, Actions is off altogether (Settings → Actions →
+General → Disable actions): nothing there needs CI yet. When it does, turn it
+on and disable `go-test.yml` (runs on a push to `main`, i.e. every sync),
+`go-test-pr.yml` (pull requests to `main` only, so never ours) and
+`go-test-prerelease.yml` (tags, which we don't push) the same way.

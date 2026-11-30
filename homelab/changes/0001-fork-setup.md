@@ -160,6 +160,9 @@ and GoReleaser 2.17.1 is what the release workflow uses, so a local
   - which biptec workflows to switch off once Actions is on (their
     acceptance tests need biptec's OPNsense VM images, and one of them runs
     on every `v*` tag, so it would fail on our releases).
+    *Corrected in [0003](0003-actions-registration.md): it doesn't, since
+    tags created by the release workflow can't start workflows; and these
+    can only be disabled once GitHub has registered them.*
 - **`CLAUDE.md`**: rules for Claude in this repo. Nothing gets opened on
   biptec or browningluke; pull requests go only to `homelab`; acceptance
   tests run only against the test VM; it's a public repo, so no homelab

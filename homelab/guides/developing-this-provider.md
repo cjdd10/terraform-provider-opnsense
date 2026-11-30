@@ -257,8 +257,8 @@ trials used:
 ## 7. Pitfalls seen so far
 
 The first five are from the homelab's read-only trial of biptec 0.29.45;
-the rest from setting up releases and the registry
-([0002](../changes/0002-registry.md)).
+the rest from setting up releases, the registry and Actions
+([0002](../changes/0002-registry.md), [0003](../changes/0003-actions-registration.md)).
 
 | Symptom | Cause | Layer |
 |---|---|---|
@@ -272,6 +272,8 @@ the rest from setting up releases and the registry
 | `/.well-known/terraform.json` is 404 on GitHub Pages | Jekyll (on by default) drops dot-folders; `gh-pages` needs a `.nojekyll` file | Registry |
 | Two exports of the same GPG secret key differ byte for byte | gpg re-encrypts the key with a fresh salt on every export; export once and use that copy everywhere | Release |
 | A workflow input could inject shell code | `${{ inputs.x }}` inside `run:` is pasted into the script before the shell runs; pass it through `env:` | CI |
+| `gh workflow disable x.yml` answers 404 although the file is there | GitHub only registers a workflow once an event triggers it or a push to the default branch changes it; disable it after its first run ([0003](../changes/0003-actions-registration.md)) | CI |
+| A `push: tags` workflow doesn't run for a release's tag | The tag was created through the API with `GITHUB_TOKEN`, and events caused by that token never start workflows (only `workflow_dispatch` and `repository_dispatch` are exempt) | CI |
 
 ## 8. Tests in this fork
 
