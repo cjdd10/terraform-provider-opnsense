@@ -18,7 +18,7 @@ Manages an os-acme-client post-issuance automation action.
 ### Required
 
 - `name` (String)
-- `type` (String)
+- `type` (String) What to run after issuance: `configd_restart_gui`, `configd_restart_haproxy`, `configd_restart_nginx` or `configd_reload_caddy`. Types that need extra settings (SFTP, SSH, appliance uploads, generic commands) aren't supported, since those settings aren't modelled.
 
 ### Optional
 

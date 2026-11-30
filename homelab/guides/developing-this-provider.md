@@ -90,6 +90,14 @@ Things that look odd at first:
   overrides the field). Then the client needs one endpoint pair per value,
   and the provider has to pick it ([0004](../changes/0004-unbound-forward-type.md)).
   Check the controller, not just the model XML, when a field seems ignored.
+- **Updates only touch the fields you send.** `set…` (`setBase`) writes the
+  fields in the request and keeps the rest. But opnsense-go sends *every*
+  field its struct has, so a field the client knows and the provider doesn't
+  set goes out empty and is blanked. Add a field to the client only together
+  with the provider code that sets it ([0006](../changes/0006-acme-cloudflare.md)).
+- **Secrets come back in clear text** on `get` (API tokens, keys). Model them
+  write-only, never copy them into state, and keep the live value on update
+  unless a new one is supplied (`updateSecrets` in `acmeclient`).
 - **Validation errors** come back as `{"result": "failed", "validations":
   {"host.hostname": "message"}}` with HTTP 200, not as an HTTP error.
 - **Settings pages** (singletons) have just `get` and `set` with no UUID,
@@ -282,6 +290,7 @@ the rest from setting up releases, the registry and Actions
 | Two exports of the same GPG secret key differ byte for byte | gpg re-encrypts the key with a fresh salt on every export; export once and use that copy everywhere | Release |
 | A workflow input could inject shell code | `${{ inputs.x }}` inside `run:` is pasted into the script before the shell runs; pass it through `env:` | CI |
 | `gh workflow disable x.yml` answers 404 although the file is there | GitHub only registers a workflow once an event triggers it or a push to the default branch changes it; disable it after its first run ([0003](../changes/0003-actions-registration.md)) | CI |
+| A setting set in the UI is blanked by a Terraform update | The client struct has the field but the provider never sets it, so it's sent empty; add client fields only with the provider code that sets them ([0006](../changes/0006-acme-cloudflare.md)) | opnsense-go / Provider |
 | A field you send is ignored, and the stored value always comes out the same | The controller overlays it from the endpoint (Unbound's forward `type`); use the endpoint for the value you want ([0004](../changes/0004-unbound-forward-type.md)) | opnsense-go |
 | A `push: tags` workflow doesn't run for a release's tag | The tag was created through the API with `GITHUB_TOKEN`, and events caused by that token never start workflows (only `workflow_dispatch` and `repository_dispatch` are exempt) | CI |
 

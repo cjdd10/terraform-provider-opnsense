@@ -3,12 +3,12 @@
 page_title: "opnsense_acme_validation Resource - terraform-provider-opnsense"
 subcategory: ""
 description: |-
-  Manages an os-acme-client DNS-01 validation. dns_nsupdate_key is sensitive and write-only; pair it with an ephemeral input and bump dns_nsupdate_key_version on rotation.
+  Manages an os-acme-client DNS-01 validation, with RFC2136 (dns_service = "dns_nsupdate") or Cloudflare (dns_service = "dns_cf", API-token auth). The secrets (dns_nsupdate_key, dns_cf_token) are sensitive and write-only: pair each with an ephemeral input and bump its _version attribute on rotation.
 ---
 
 # opnsense_acme_validation (Resource)
 
-Manages an os-acme-client DNS-01 validation. `dns_nsupdate_key` is sensitive and write-only; pair it with an ephemeral input and bump `dns_nsupdate_key_version` on rotation.
+Manages an os-acme-client DNS-01 validation, with RFC2136 (`dns_service = "dns_nsupdate"`) or Cloudflare (`dns_service = "dns_cf"`, API-token auth). The secrets (`dns_nsupdate_key`, `dns_cf_token`) are sensitive and write-only: pair each with an ephemeral input and bump its `_version` attribute on rotation.
 
 
 
@@ -17,8 +17,6 @@ Manages an os-acme-client DNS-01 validation. `dns_nsupdate_key` is sensitive and
 
 ### Required
 
-- `dns_nsupdate_server` (String)
-- `dns_nsupdate_zone` (String)
 - `name` (String)
 
 ### Optional
@@ -26,13 +24,20 @@ Manages an os-acme-client DNS-01 validation. `dns_nsupdate_key` is sensitive and
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
 - `description` (String)
+- `dns_cf_account_id` (String) Cloudflare account ID, for tokens scoped to an account. Defaults to `""`.
+- `dns_cf_token` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only Cloudflare API token (Zone.DNS edit on the zones it issues for). Required when creating a `dns_cf` validation. The value is never stored in plan or state.
+- `dns_cf_token_version` (Number) Bump to send a new `dns_cf_token`. Defaults to `0`.
+- `dns_cf_zone_id` (String) Cloudflare zone ID, for tokens scoped to one zone. Defaults to `""`.
 - `dns_nsupdate_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only nsupdate key-file content. The value is never stored in plan or state.
 - `dns_nsupdate_key_version` (Number)
-- `dns_service` (String)
+- `dns_nsupdate_server` (String) RFC2136 server. Required when `dns_service` is `dns_nsupdate`.
+- `dns_nsupdate_zone` (String) RFC2136 zone. Required when `dns_service` is `dns_nsupdate`.
+- `dns_service` (String) DNS API used for DNS-01: `dns_nsupdate` (RFC2136) or `dns_cf` (Cloudflare). Defaults to `dns_nsupdate`.
 - `enabled` (Boolean)
 - `method` (String)
 
 ### Read-Only
 
+- `dns_cf_token_configured` (Boolean) Whether OPNsense holds a Cloudflare token.
 - `dns_nsupdate_key_configured` (Boolean)
 - `id` (String) The ID of this resource.

@@ -105,14 +105,24 @@ func accountFromAPI(id string, d *apiacme.Account, prior *accountResourceModel) 
 	return &accountResourceModel{ID: types.StringValue(id), Enabled: types.BoolValue(stringBool(d.Enabled)), Name: types.StringValue(d.Name), Description: types.StringValue(d.Description), Email: types.StringValue(d.Email), CA: types.StringValue(d.CA.String()), Register: prior.Register, RegistrationVersion: prior.RegistrationVersion, Registered: types.BoolValue(registered), StatusCode: types.StringValue(d.StatusCode), StatusLastUpdate: types.StringValue(d.StatusLastUpdate)}
 }
 
-func validationToAPI(d *validationResourceModel, key string) *apiacme.Validation {
+// validationSecrets are the write-only values sent with a validation: the
+// RFC2136 key and the Cloudflare token. They come from config (or, on an
+// update without a new value, from OPNsense itself) and never reach state.
+type validationSecrets struct {
+	NsupdateKey string
+	CfToken     string
+}
+
+func validationToAPI(d *validationResourceModel, secrets validationSecrets) *apiacme.Validation {
 	return &apiacme.Validation{
-		Enabled: boolString(d.Enabled.ValueBool()), Name: d.Name.ValueString(), Description: d.Description.ValueString(), Method: api.SelectedMap(d.Method.ValueString()), DNSService: api.SelectedMap(d.DNSService.ValueString()), DNSNsupdateServer: d.DNSNsupdateServer.ValueString(), DNSNsupdateZone: d.DNSNsupdateZone.ValueString(), DNSNsupdateKey: key,
+		Enabled: boolString(d.Enabled.ValueBool()), Name: d.Name.ValueString(), Description: d.Description.ValueString(), Method: api.SelectedMap(d.Method.ValueString()), DNSService: api.SelectedMap(d.DNSService.ValueString()), DNSNsupdateServer: d.DNSNsupdateServer.ValueString(), DNSNsupdateZone: d.DNSNsupdateZone.ValueString(), DNSNsupdateKey: secrets.NsupdateKey,
+		DNSCfToken: secrets.CfToken, DNSCfAccountID: d.DNSCfAccountID.ValueString(), DNSCfZoneID: d.DNSCfZoneID.ValueString(),
 	}
 }
 func validationFromAPI(id string, d *apiacme.Validation, prior *validationResourceModel) *validationResourceModel {
 	return &validationResourceModel{
 		ID: types.StringValue(id), Enabled: types.BoolValue(stringBool(d.Enabled)), Name: types.StringValue(d.Name), Description: types.StringValue(d.Description), Method: types.StringValue(d.Method.String()), DNSService: types.StringValue(d.DNSService.String()), DNSNsupdateServer: types.StringValue(d.DNSNsupdateServer), DNSNsupdateZone: types.StringValue(d.DNSNsupdateZone), DNSNsupdateKey: types.StringNull(), DNSNsupdateKeyVersion: prior.DNSNsupdateKeyVersion, DNSNsupdateKeyConfigured: types.BoolValue(d.DNSNsupdateKey != ""),
+		DNSCfToken: types.StringNull(), DNSCfTokenVersion: prior.DNSCfTokenVersion, DNSCfTokenConfigured: types.BoolValue(d.DNSCfToken != ""), DNSCfAccountID: types.StringValue(d.DNSCfAccountID), DNSCfZoneID: types.StringValue(d.DNSCfZoneID),
 	}
 }
 
