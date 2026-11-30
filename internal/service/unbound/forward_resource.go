@@ -8,16 +8,48 @@ import (
 	"github.com/biptec/opnsense-go/pkg/api"
 	"github.com/biptec/opnsense-go/pkg/errs"
 	"github.com/biptec/opnsense-go/pkg/opnsense"
+	"github.com/biptec/opnsense-go/pkg/unbound"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
+// OPNsense sets an entry's type from the endpoint, ignoring the "type" in the
+// request body: add/setForward store type=forward, add/setDot store type=dot.
+// So Create and Update go to the pair matching the wanted type. Get and
+// delete don't filter on type, so Read and Delete always use the Forward
+// variant, whichever one created the entry.
+func forwardToDot(f *unbound.Forward) *unbound.Dot {
+	return &unbound.Dot{
+		Enabled:  f.Enabled,
+		Domain:   f.Domain,
+		Type:     f.Type,
+		Server:   f.Server,
+		Port:     f.Port,
+		VerifyCN: f.VerifyCN,
+	}
+}
+
+func (r *forwardResource) addForward(ctx context.Context, forward *unbound.Forward) (string, error) {
+	if forward.Type.String() == "dot" {
+		return r.client.Unbound().AddDot(ctx, forwardToDot(forward))
+	}
+	return r.client.Unbound().AddForward(ctx, forward)
+}
+
+func (r *forwardResource) updateForward(ctx context.Context, id string, forward *unbound.Forward) error {
+	if forward.Type.String() == "dot" {
+		return r.client.Unbound().UpdateDot(ctx, id, forwardToDot(forward))
+	}
+	return r.client.Unbound().UpdateForward(ctx, id, forward)
+}
+
 // Ensure provider defined types fully satisfy framework interfaces.
 var _ resource.Resource = &forwardResource{}
 var _ resource.ResourceWithConfigure = &forwardResource{}
 var _ resource.ResourceWithImportState = &forwardResource{}
+var _ resource.ResourceWithUpgradeState = &forwardResource{}
 
 func newForwardResource() resource.Resource {
 	return &forwardResource{}
@@ -73,7 +105,7 @@ func (r *forwardResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 
 	// Add forward to unbound
-	id, err := r.client.Unbound().AddForward(ctx, forward)
+	id, err := r.addForward(ctx, forward)
 	if err != nil {
 		if id != "" {
 			data.Id = types.StringValue(id)
@@ -165,7 +197,7 @@ func (r *forwardResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	// Update forward in unbound
-	err = r.client.Unbound().UpdateForward(ctx, data.Id.ValueString(), forward)
+	err = r.updateForward(ctx, data.Id.ValueString(), forward)
 	if err != nil {
 		resp.Diagnostics.AddError("Client Error",
 			fmt.Sprintf("Unable to create forward, got error: %s", err))
@@ -197,4 +229,33 @@ func (r *forwardResource) Delete(ctx context.Context, req resource.DeleteRequest
 
 func (r *forwardResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+// UpgradeState migrates state from schema version 0, which had no `type`.
+// It's left null here; the Read that follows the upgrade fills it in from
+// OPNsense. State written by browningluke/opnsense (which had `type`) also
+// arrives as version 0: the framework drops the attribute V0 doesn't know.
+func (r *forwardResource) UpgradeState(context.Context) map[int64]resource.StateUpgrader {
+	prior := forwardResourceSchemaV0()
+	return map[int64]resource.StateUpgrader{
+		0: {
+			PriorSchema: &prior,
+			StateUpgrader: func(ctx context.Context, req resource.UpgradeStateRequest, resp *resource.UpgradeStateResponse) {
+				var old forwardResourceModelV0
+				resp.Diagnostics.Append(req.State.Get(ctx, &old)...)
+				if resp.Diagnostics.HasError() {
+					return
+				}
+				resp.Diagnostics.Append(resp.State.Set(ctx, &forwardResourceModel{
+					Enabled:    old.Enabled,
+					Domain:     old.Domain,
+					Type:       types.StringNull(),
+					ServerIP:   old.ServerIP,
+					ServerPort: old.ServerPort,
+					VerifyCN:   old.VerifyCN,
+					Id:         old.Id,
+				})...)
+			},
+		},
+	}
 }

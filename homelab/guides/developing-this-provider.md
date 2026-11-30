@@ -83,6 +83,13 @@ Things that look odd at first:
   but you send just the key (`"type": "A"`). opnsense-go's `api.SelectedMap`
   (one choice), `api.SelectedMapList` (several, comma-separated) and
   `api.SelectedMapListNL` (several, newline-separated) hide this.
+- **The endpoint can decide a field.** Some controllers overlay values on
+  what you send: Unbound's `addForward`/`setForward` always store
+  `type=forward` and `addDot`/`setDot` always `type=dot`, whatever the body
+  says (`__call` routes `…Dot` to `…Forward` and `addBase`'s third argument
+  overrides the field). Then the client needs one endpoint pair per value,
+  and the provider has to pick it ([0004](../changes/0004-unbound-forward-type.md)).
+  Check the controller, not just the model XML, when a field seems ignored.
 - **Validation errors** come back as `{"result": "failed", "validations":
   {"host.hostname": "message"}}` with HTTP 200, not as an HTTP error.
 - **Settings pages** (singletons) have just `get` and `set` with no UUID,
@@ -273,6 +280,7 @@ the rest from setting up releases, the registry and Actions
 | Two exports of the same GPG secret key differ byte for byte | gpg re-encrypts the key with a fresh salt on every export; export once and use that copy everywhere | Release |
 | A workflow input could inject shell code | `${{ inputs.x }}` inside `run:` is pasted into the script before the shell runs; pass it through `env:` | CI |
 | `gh workflow disable x.yml` answers 404 although the file is there | GitHub only registers a workflow once an event triggers it or a push to the default branch changes it; disable it after its first run ([0003](../changes/0003-actions-registration.md)) | CI |
+| A field you send is ignored, and the stored value always comes out the same | The controller overlays it from the endpoint (Unbound's forward `type`); use the endpoint for the value you want ([0004](../changes/0004-unbound-forward-type.md)) | opnsense-go |
 | A `push: tags` workflow doesn't run for a release's tag | The tag was created through the API with `GITHUB_TOKEN`, and events caused by that token never start workflows (only `workflow_dispatch` and `repository_dispatch` are exempt) | CI |
 
 ## 8. Tests in this fork

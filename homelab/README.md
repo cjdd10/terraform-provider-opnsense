@@ -25,6 +25,7 @@ Numbered in the order the PRs were opened.
 | [0001](changes/0001-fork-setup.md) | [#1](https://github.com/cjdd10/terraform-provider-opnsense/pull/1) | Setting up the fork: our opnsense-go, three release targets, releases from `homelab` |
 | [0002](changes/0002-registry.md) | [#2](https://github.com/cjdd10/terraform-provider-opnsense/pull/2) | A registry on GitHub Pages: the files, the release job that writes them, the signing key |
 | [0003](changes/0003-actions-registration.md) | [#3](https://github.com/cjdd10/terraform-provider-opnsense/pull/3) | Docs: which workflows run here, why three can't be disabled yet, and why release tags trigger nothing |
+| [0004](changes/0004-unbound-forward-type.md) | [#4](https://github.com/cjdd10/terraform-provider-opnsense/pull/4), [opnsense-go#1](https://github.com/cjdd10/opnsense-go/pull/1) | `type` (query or DoT) on `opnsense_unbound_forward`, writes routed to the matching endpoint, state upgrade |
 
 ## The registry
 
