@@ -95,19 +95,21 @@ forwards. The only caller is this provider, which switches to `AddDot`/
 **Review:** the YAML block comment, and that the generated diff is only the
 4 paths plus the new file.
 
-## 2. `go.mod`: the client at that commit
+## 2. `go.mod`: the client with that change
 
 ```diff
 -replace github.com/biptec/opnsense-go => github.com/cjdd10/opnsense-go v0.0.0-20261120223100-a512b599bb1a
-+replace github.com/biptec/opnsense-go => github.com/cjdd10/opnsense-go v0.0.0-20261130104259-bb98d9385504
++replace github.com/biptec/opnsense-go => github.com/cjdd10/opnsense-go v0.0.0-20261130105258-bd745d3253a2
 ```
 
-A pseudo-version of opnsense-go#1's branch commit (0001 explains
-pseudo-versions). **Before this PR merges**, once opnsense-go#1 is merged,
-the replace moves to the merged commit on opnsense-go's `homelab`
-(`go mod edit -replace …=github.com/cjdd10/opnsense-go@homelab && go mod tidy`).
-A squash merge creates a new commit, and the branch commit may disappear
-when the branch is deleted.
+`bd745d3` is the merge of opnsense-go#1 into its `homelab` branch (0001
+explains pseudo-versions). While that PR was open, this one pointed at its
+branch commit `bb98d93`. After the merge it moved here with
+`go mod edit -replace github.com/biptec/opnsense-go=github.com/cjdd10/opnsense-go@homelab && go mod tidy`,
+so the provider never depends on a commit that only exists on a deleted
+branch. Both commits have the same tree; `go.sum`'s `h1:` line still
+changes, because Go hashes the module zip and the zip's paths include the
+version.
 
 ## 3. `forward_schema.go`: the attribute, the translation, version 1
 
@@ -232,8 +234,7 @@ again.
 
 ## After this PR
 
-1. Merge opnsense-go#1; move this PR's `replace` to its merged commit (a
-   commit here), then merge this PR.
+1. Merge this PR (opnsense-go#1 is merged and the `replace` points at it).
 2. Release `v0.29.45-cjdd.2`.
 3. Homelab PR: the pin to `= 0.29.45-cjdd.2`, `type = "dot"` back on the 4
    forwarders, a new lock file, and the too-cautious notes corrected. Its
