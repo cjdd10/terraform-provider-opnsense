@@ -406,16 +406,55 @@ The source address `registry.kaientai.xyz/cjdd/opnsense` is
    signature from any registry except `registry.opentofu.org`.**
 
 All of these are GET requests for fixed paths, so a registry can be static
-files, which is how this fork's registry on GitHub Pages works. The other
-install methods (network mirror, filesystem mirror, `dev_overrides`) are
-configured in the CLI config file's `provider_installation` block.
+files, which is how this fork's registry on GitHub Pages works
+([homelab/registry/](../registry/README.md) has the files and an example
+download response). OpenTofu doesn't look at the `Content-Type` of the
+`versions` and `download` responses, so extensionless files are fine. The
+other install methods (network mirror, filesystem mirror, `dev_overrides`)
+are configured in the CLI config file's `provider_installation` block.
+
+### What `tofu init` verifies
+
+The checks, and what each one stops (each row was tried against this fork's
+registry, [change 0002](../changes/0002-registry.md#how-it-was-verified)):
+
+| Check | Stops |
+|---|---|
+| The registry's `shasum` equals the zip's line in `SHA256SUMS` | Release assets swapped without touching the registry |
+| The signature over `SHA256SUMS` is valid for a key in `signing_keys` | Anyone without the private key: a re-signed, edited, corrupted or missing signature |
+| The downloaded zip's SHA-256 equals its line | A zip replaced after signing |
+| The lock file's hashes (once there is one) | Anything different from what was installed first, whatever the signature says |
+
+So the trust chain is: key → signature → `SHA256SUMS` → zip. The key
+itself comes from the registry, so the registry is trusted the first time;
+the lock file pins everything after that.
+
+### Testing a registry without DNS
+
+A `host` block in a CLI config file (`TF_CLI_CONFIG_FILE=…`) replaces service
+discovery for one hostname:
+
+```hcl
+host "registry.kaientai.xyz" {
+  services = {
+    "providers.v1" = "https://localhost:8443/v1/providers/"
+  }
+}
+```
+
+`tofu init` then fetches that host's providers from the given URL, so a
+registry can be tried locally under its real address, before DNS points at
+it. It must be HTTPS; a throwaway CA is trusted through `SSL_CERT_FILE`
+(Go's TLS on Linux reads it).
 
 ### The lock file
 
 `.terraform.lock.hcl` records, per provider, the version and hashes:
 
 - `zh:` hashes are the zips' SHA-256, as listed in `SHA256SUMS`; the
-  registry provides them for **every platform**;
+  registry provides them for **every platform**. OpenTofu records one for
+  every line of the signed `SHA256SUMS`, so a three-platform release gives
+  four (the manifest's hash too): expected, not a stray;
 - `h1:` hashes are of the unpacked contents, computed locally for the
   platforms actually installed.
 

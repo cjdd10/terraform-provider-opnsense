@@ -23,3 +23,10 @@ Numbered in the order the PRs were opened.
 | # | Pull request | What |
 |---|---|---|
 | [0001](changes/0001-fork-setup.md) | [#1](https://github.com/cjdd10/terraform-provider-opnsense/pull/1) | Setting up the fork: our opnsense-go, three release targets, releases from `homelab` |
+| [0002](changes/0002-registry.md) | [#2](https://github.com/cjdd10/terraform-provider-opnsense/pull/2) | A registry on GitHub Pages: the files, the release job that writes them, the signing key |
+
+## The registry
+
+[registry/](registry/README.md) holds what publishes each release to
+`registry.kaientai.xyz`: the script that writes the registry's files, its
+tests, and the public signing key.

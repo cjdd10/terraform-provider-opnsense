@@ -85,3 +85,60 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+
+  # This fork's registry (homelab/registry/README.md): add the release just
+  # published to the static files on the gh-pages branch, which GitHub Pages
+  # serves at registry.kaientai.xyz. The zips stay on the GitHub release; the
+  # registry's files point at them. If this job fails, "Re-run failed jobs"
+  # runs only it again, against the same release.
+  registry:
+    needs: goreleaser
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: refs/tags/${{ inputs.version }}
+
+      - name: Download the release files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.version }}
+        run: gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/dist"
+
+      - name: Check out gh-pages
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch --depth=1 origin gh-pages
+            git worktree add --detach "$RUNNER_TEMP/site" FETCH_HEAD
+          else
+            # First release: the branch starts empty, with no history.
+            git worktree add --orphan -b gh-pages "$RUNNER_TEMP/site"
+          fi
+
+      - name: Write the registry files
+        env:
+          RELEASE_TAG: ${{ inputs.version }}
+        run: |
+          python3 homelab/registry/build_registry.py \
+            --version "$RELEASE_TAG" \
+            --dist "$RUNNER_TEMP/dist" \
+            --site "$RUNNER_TEMP/site" \
+            --repo "$GITHUB_REPOSITORY"
+
+      - name: Push gh-pages
+        env:
+          RELEASE_TAG: ${{ inputs.version }}
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          set -euo pipefail
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The registry already has $RELEASE_TAG"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet --message "Publish $RELEASE_TAG"
+          git push origin HEAD:refs/heads/gh-pages
