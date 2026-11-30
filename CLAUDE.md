@@ -4,6 +4,37 @@ Read [HOMELAB.md](HOMELAB.md) first (what this fork is, branches, versions,
 releases), then [AGENTS.md](AGENTS.md) (biptec's code conventions, which
 apply in full).
 
+## How work is split
+
+Claude writes the code; the owner reviews every pull request and is
+learning provider development through those reviews. So each pull request
+comes with an explanation:
+
+- **A change document** `homelab/changes/NNNN-<topic>.md` (next number in
+  order), added in the same PR, with a row in the table in
+  `homelab/README.md`. [0001-fork-setup.md](homelab/changes/0001-fork-setup.md)
+  is the model. For **each change**, cover:
+  - what it is, with the relevant diff excerpt;
+  - why it's needed;
+  - how it works: the Go, Terraform or OPNsense mechanics behind it, from
+    first principles, with links to the guides' sections;
+  - what to look at in review.
+
+  Then add how it was verified (commands and results), what was
+  deliberately left out, and the concepts the PR introduces. Write for a
+  reader who knows Terraform as a user but is new to writing providers and
+  to Go.
+- **The PR body** stays short (summary, changes, verification) and links
+  the change document.
+- **Keep the guides current:** when a PR teaches something general (a new
+  pattern, a pitfall, a tool), add it to
+  `homelab/guides/terraform-provider-development.md` or
+  `homelab/guides/developing-this-provider.md` in the same PR (the pitfalls
+  table especially).
+- A pull request in `cjdd10/opnsense-go` gets its change document in this
+  repo, in the provider PR that adopts it (or in its own docs-only PR here,
+  if no provider change follows).
+
 ## Rules
 
 - **Never open a pull request, issue or comment on `biptec/*` or

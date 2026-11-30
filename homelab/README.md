@@ -1,0 +1,25 @@
+# Homelab documentation
+
+Documents for this fork, kept apart from biptec's `docs/` (which
+`tfplugindocs` generates for the registry). Start with
+[HOMELAB.md](../HOMELAB.md) for what the fork is and how it's run.
+
+## Guides
+
+- [Terraform/OpenTofu provider development](guides/terraform-provider-development.md):
+  how providers work in general (the plugin protocol, schemas, the CRUD
+  contract, import, state upgrades, testing, releasing and installing).
+- [Developing this provider](guides/developing-this-provider.md): how this
+  one is built (opnsense-go and the provider, the OPNsense API, code
+  generation, the service packages), how to make a change end to end, how
+  to try a build safely, and the pitfalls found so far.
+
+## Changes
+
+[changes/](changes/) has one document per pull request, explaining in
+detail what changed, why and how it works, so a review is also a lesson.
+Numbered in the order the PRs were opened.
+
+| # | Pull request | What |
+|---|---|---|
+| [0001](changes/0001-fork-setup.md) | [#1](https://github.com/cjdd10/terraform-provider-opnsense/pull/1) | Setting up the fork: our opnsense-go, three release targets, releases from `homelab` |

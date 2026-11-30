@@ -17,6 +17,10 @@ The API client is forked the same way:
 [`cjdd10/opnsense-go`](https://github.com/cjdd10/opnsense-go), wired in
 through a `replace` in [go.mod](go.mod).
 
+Guides and a detailed explanation of every change are in
+[homelab/](homelab/README.md): how providers work in general, how this one
+is built, and one document per pull request.
+
 ## Branches
 
 | Branch | What | Moves by |
