@@ -1,7 +1,8 @@
 # Terraform Provider release workflow.
 name: Release
 
-# Run this workflow from the main branch with a version tag such as v0.27.0.
+# Run this workflow from the homelab branch with a version tag such as
+# v0.29.45-cjdd.1 (this fork releases from `homelab`; see HOMELAB.md).
 # The tag is intentionally created only in the local checkout. GoReleaser creates
 # the remote tag together with a draft release, uploads and signs every artifact,
 # and publishes the release only after all uploads have completed.
@@ -22,13 +23,13 @@ concurrency:
 
 jobs:
   goreleaser:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/homelab'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
+      - name: Checkout homelab
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          ref: main
+          ref: homelab
           # Allow GoReleaser to access older tag information.
           fetch-depth: 0
 
