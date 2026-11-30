@@ -277,6 +277,8 @@ the rest from setting up releases, the registry and Actions
 | `dist/` has no `…_manifest.json` after a goreleaser run | goreleaser only uploads it to the release (`release.extra_files`); take it from the release, or copy `terraform-registry-manifest.json` | Release |
 | The lock file has 4 `zh:` hashes for 3 platforms | Expected: one per line of the signed `SHA256SUMS`, the manifest included | Release |
 | `/.well-known/terraform.json` is 404 on GitHub Pages | Jekyll (on by default) drops dot-folders; `gh-pages` needs a `.nojekyll` file | Registry |
+| `tofu providers lock` after a version bump: *locked provider … does not match configured version constraint* | It never moves an already-locked provider; remove its block (or the lock file) first, or `tofu init -upgrade` ([0005](../changes/0005-registry-followups.md)) | Consumer |
+| After changing a provider's `source`, `init` still installs the old one | The state still names it; `tofu state replace-provider <old> <new>` rewrites it | Consumer |
 | Two exports of the same GPG secret key differ byte for byte | gpg re-encrypts the key with a fresh salt on every export; export once and use that copy everywhere | Release |
 | A workflow input could inject shell code | `${{ inputs.x }}` inside `run:` is pasted into the script before the shell runs; pass it through `env:` | CI |
 | `gh workflow disable x.yml` answers 404 although the file is there | GitHub only registers a workflow once an event triggers it or a push to the default branch changes it; disable it after its first run ([0003](../changes/0003-actions-registration.md)) | CI |

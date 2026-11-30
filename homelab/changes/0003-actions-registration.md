@@ -70,7 +70,9 @@ start `terraform-test-prerelease.yml`.
 
 The same rule has a flip side for the `registry` job (0002): its push to
 `gh-pages` also uses `GITHUB_TOKEN`. GitHub Pages' own deployment is meant
-to be an exception, which the second release checks.
+to be an exception, which the second release checks. (It is: on
+`v0.29.45-cjdd.2` the deployment started two seconds after the push,
+[0005](0005-registry-followups.md).)
 
 ## 3. The pitfalls table
 

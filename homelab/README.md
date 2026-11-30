@@ -26,6 +26,7 @@ Numbered in the order the PRs were opened.
 | [0002](changes/0002-registry.md) | [#2](https://github.com/cjdd10/terraform-provider-opnsense/pull/2) | A registry on GitHub Pages: the files, the release job that writes them, the signing key |
 | [0003](changes/0003-actions-registration.md) | [#3](https://github.com/cjdd10/terraform-provider-opnsense/pull/3) | Docs: which workflows run here, why three can't be disabled yet, and why release tags trigger nothing |
 | [0004](changes/0004-unbound-forward-type.md) | [#4](https://github.com/cjdd10/terraform-provider-opnsense/pull/4), [opnsense-go#1](https://github.com/cjdd10/opnsense-go/pull/1) | `type` (query or DoT) on `opnsense_unbound_forward`, writes routed to the matching endpoint, state upgrade |
+| [0005](changes/0005-registry-followups.md) | [#5](https://github.com/cjdd10/terraform-provider-opnsense/pull/5) | Docs: the Pages deploy check settled; lock-file and `replace-provider` lessons from moving the homelab onto the fork |
 
 ## The registry
 
