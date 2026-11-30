@@ -292,6 +292,8 @@ the rest from setting up releases, the registry and Actions
 | `gh workflow disable x.yml` answers 404 although the file is there | GitHub only registers a workflow once an event triggers it or a push to the default branch changes it; disable it after its first run ([0003](../changes/0003-actions-registration.md)) | CI |
 | A link list can't be emptied through Terraform | The client field is `omitEmpty`, so the empty list is never sent; lists and flags that must be clearable can't be `omitEmpty` ([0007](../changes/0007-haproxy-errorfiles-forwarding.md)) | opnsense-go |
 | A setting set in the UI is blanked by a Terraform update | The client struct has the field but the provider never sets it, so it's sent empty; add client fields only with the provider code that sets them ([0006](../changes/0006-acme-cloudflare.md)) | opnsense-go / Provider |
+| A resource can't read the live box at all | It was written against biptec's own OPNsense image, not upstream's API (interface assignments: `type`/`subnet` versus upstream 26.7.6's `type4`/CIDR); compare the model XML across release tags ([0008](../changes/0008-interface-assignments-26-7-6.md)) | opnsense-go / Provider |
+| A number reads back wrong (`0` where 48-64 is expected) | The field stores a code, not the value (`dhcp6-ia-pd-len`: 0 = /64 … 16 = /48); read the model's `OptionValues` | Provider |
 | A field you send is ignored, and the stored value always comes out the same | The controller overlays it from the endpoint (Unbound's forward `type`); use the endpoint for the value you want ([0004](../changes/0004-unbound-forward-type.md)) | opnsense-go |
 | A `push: tags` workflow doesn't run for a release's tag | The tag was created through the API with `GITHUB_TOKEN`, and events caused by that token never start workflows (only `workflow_dispatch` and `repository_dispatch` are exempt) | CI |
 
@@ -302,7 +304,12 @@ the rest from setting up releases, the registry and Actions
   Python script tests (biptec's `scripts/` and this fork's
   `homelab/registry/`). The `quality.yml` workflow runs the same.
 - Acceptance tests: only against the OPNsense test VM. Use `-p 1` (the
-  Makefile does): the tests share one instance.
+  Makefile does): the tests share one instance. **There's no test VM yet**
+  (the homelab decided to skip it for now), so this fork's write paths are
+  covered by unit and fake-server tests only, and the riskiest ones are
+  refused instead: interface assignments on OPNsense 26.7.6+. A test VM
+  would let them be tested and the refusal lifted; what it needs is in
+  [0008](../changes/0008-interface-assignments-26-7-6.md#4-lifting-the-refusal-what-a-test-vm-would-give).
 - biptec's CI also assigns every service package to a test shard
   (`terraform-test-reusable.yml`). That workflow is off in this fork, but
   keep the assignment when adding a package, so a change stays easy to send

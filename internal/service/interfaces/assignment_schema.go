@@ -1,14 +1,14 @@
 package interfaces
 
 import (
-	"context"
 	"fmt"
 	"regexp"
+	"strconv"
+	"strings"
 
 	"github.com/biptec/opnsense-go/pkg/api"
 	apiinterfaces "github.com/biptec/opnsense-go/pkg/interfaces"
 	"github.com/biptec/terraform-provider-opnsense/internal/tools"
-	"github.com/hashicorp/terraform-plugin-framework-validators/helpers/validatordiag"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	dschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -21,26 +21,6 @@ import (
 )
 
 var assignmentAutomaticIdentifierPattern = regexp.MustCompile(`^opt[0-9]+$`)
-
-type assignmentIdentifierValidator struct{}
-
-func (assignmentIdentifierValidator) Description(_ context.Context) string {
-	return "identifier must not use OPNsense-reserved lan, wan, or optN names"
-}
-
-func (v assignmentIdentifierValidator) MarkdownDescription(ctx context.Context) string {
-	return v.Description(ctx)
-}
-
-func (v assignmentIdentifierValidator) ValidateString(ctx context.Context, request validator.StringRequest, response *validator.StringResponse) {
-	if request.ConfigValue.IsNull() || request.ConfigValue.IsUnknown() || request.ConfigValue.ValueString() == "" {
-		return
-	}
-	value := request.ConfigValue.ValueString()
-	if isReservedAssignmentIdentifier(value) {
-		response.Diagnostics.Append(validatordiag.InvalidAttributeValueDiagnostic(request.Path, v.Description(ctx), value))
-	}
-}
 
 type assignmentIPv4Model struct {
 	Mode         types.String `tfsdk:"mode"`
@@ -116,10 +96,9 @@ func assignmentResourceSchema() schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 32),
 					stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z][a-z0-9_]*$`), "Identifier must start with a lowercase letter and contain only lowercase letters, digits, and underscores."),
-					assignmentIdentifierValidator{},
 				},
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown(), stringplanmodifier.RequiresReplaceIfConfigured()},
-				MarkdownDescription: "Stable OPNsense logical interface identifier. Leave unset to use automatic `optN` allocation. Legacy identifiers `lan`, `wan`, and `optN` are reserved by OPNsense.",
+				MarkdownDescription: "Stable OPNsense logical interface identifier. Leave unset to use automatic `optN` allocation. A new assignment can't use the identifiers OPNsense reserves (`lan`, `wan`, `optN`); an imported one keeps its own, reserved or not.",
 			},
 			"description":       schema.StringAttribute{Optional: true, MarkdownDescription: "Interface description."},
 			"device":            schema.StringAttribute{Required: true, MarkdownDescription: "Physical or virtual device, for example `vtnet1`, `vlan01`, or `vxlan0`."},
@@ -240,14 +219,14 @@ func convertAssignmentSchemaToStruct(d *assignmentResourceModel) (*apiinterfaces
 		GatewayInterface: tools.BoolToString(d.GatewayInterface.ValueBool()), Promiscuous: tools.BoolToString(d.Promiscuous.ValueBool()),
 		SpoofMAC: d.SpoofMAC.ValueString(), MTU: optionalIntString(d.MTU), MSS: optionalIntString(d.MSS),
 		IPv4Mode: api.SelectedMap(d.IPv4.Mode.ValueString()), IPv4Address: d.IPv4.Address.ValueString(),
-		IPv4Prefix: optionalIntString(d.IPv4.Prefix), IPv4Gateway: d.IPv4.Gateway.ValueString(),
+		IPv4Prefix: optionalIntString(d.IPv4.Prefix), IPv4Gateway: api.SelectedMap(d.IPv4.Gateway.ValueString()),
 		DHCPHostname: d.IPv4.DHCPHostname.ValueString(), DHCPAliasAddress: d.IPv4.AliasAddress.ValueString(),
-		DHCPAliasPrefix: optionalIntString(d.IPv4.AliasPrefix), DHCPRejectFrom: d.IPv4.RejectFrom.ValueString(),
+		DHCPAliasPrefix: optionalIntString(d.IPv4.AliasPrefix), DHCPRejectFrom: api.SelectedMapList(splitNonEmpty(d.IPv4.RejectFrom.ValueString())),
 		IPv6Mode: api.SelectedMap(d.IPv6.Mode.ValueString()), IPv6Address: d.IPv6.Address.ValueString(),
-		IPv6Prefix: optionalIntString(d.IPv6.Prefix), IPv6Gateway: d.IPv6.Gateway.ValueString(),
-		DHCP6IAPDLength: optionalIntString(d.IPv6.IAPDLength), DHCP6IAPDSendHint: tools.BoolToString(d.IPv6.IAPDSendHint.ValueBool()),
+		IPv6Prefix: optionalIntString(d.IPv6.Prefix), IPv6Gateway: api.SelectedMap(d.IPv6.Gateway.ValueString()),
+		DHCP6IAPDLength: api.SelectedMap(optionalIntString(d.IPv6.IAPDLength)), DHCP6IAPDSendHint: tools.BoolToString(d.IPv6.IAPDSendHint.ValueBool()),
 		DHCP6PrefixOnly: tools.BoolToString(d.IPv6.PrefixOnly.ValueBool()), DHCP6UseIPv4Interface: tools.BoolToString(d.IPv6.UseIPv4Interface.ValueBool()),
-		DHCP6VLANPriority: optionalIntString(d.IPv6.VLANPriority), Track6Interface: d.IPv6.TrackInterface.ValueString(),
+		DHCP6VLANPriority: api.SelectedMap(optionalIntString(d.IPv6.VLANPriority)), Track6Interface: api.SelectedMap(d.IPv6.TrackInterface.ValueString()),
 		Track6PrefixID: optionalIntString(d.IPv6.TrackPrefixID), Track6AssociatedPD: optionalIntString(d.IPv6.TrackAssociatedPD),
 	}, nil
 }
@@ -276,12 +255,96 @@ func optionalIntString(value types.Int64) string {
 	return tools.Int64ToString(value.ValueInt64())
 }
 
+// The assignment API has two shapes. The older one (what this resource was
+// written against) has `type` and a separate `subnet`; upstream OPNsense
+// 26.7.6+ has `type4` (staticv4, dhcp, ...), `staticv6` in `type6`, and CIDR
+// addresses with no subnet. Reads accept both; writes still send the older
+// shape and are refused on 26.7.6+ (assignment_version_guard.go).
+func assignmentMode(primary, fallback string) string {
+	mode := primary
+	if mode == "" {
+		mode = fallback
+	}
+	switch mode {
+	case "", "none":
+		return "none"
+	case "staticv4", "staticv6":
+		return "static"
+	}
+	return mode
+}
+
+// splitAssignmentAddress returns address and prefix, splitting a CIDR
+// address when there is no separate prefix.
+func splitAssignmentAddress(address, prefix string) (string, string) {
+	if prefix == "" {
+		if i := strings.LastIndex(address, "/"); i >= 0 {
+			return address[:i], address[i+1:]
+		}
+	}
+	return address, prefix
+}
+
+// joinNonEmpty drops OPNsense's empty "nothing selected" entry.
+func joinNonEmpty(values []string) string {
+	kept := make([]string, 0, len(values))
+	for _, v := range values {
+		if v != "" {
+			kept = append(kept, v)
+		}
+	}
+	return strings.Join(kept, ",")
+}
+
+func splitNonEmpty(s string) []string {
+	if s == "" {
+		return []string{}
+	}
+	var out []string
+	for _, v := range strings.Split(s, ",") {
+		if v = strings.TrimSpace(v); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// assignmentIAPDLength reads dhcp6-ia-pd-len as a prefix length. OPNsense
+// 26.7.6+ stores a code (0 = /64, 1 = /63, ... 16 = /48; "none" = unset);
+// a value already in 48-64 is a length and passes through. The two ranges
+// don't overlap.
+func assignmentIAPDLength(s string) types.Int64 {
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		return types.Int64Null()
+	}
+	if n >= 0 && n <= 16 {
+		return types.Int64Value(64 - n)
+	}
+	return types.Int64Value(n)
+}
+
+// assignmentInt64 reads a number that may be hexadecimal, like
+// track6-prefix-id's "0x0".
+func assignmentInt64(s string) types.Int64 {
+	if s == "" {
+		return types.Int64Null()
+	}
+	n, err := strconv.ParseInt(s, 0, 64)
+	if err != nil {
+		return types.Int64Null()
+	}
+	return types.Int64Value(n)
+}
+
 func assignmentIPv4FromStruct(d *apiinterfaces.Assignment) *assignmentIPv4Model {
-	return &assignmentIPv4Model{Mode: types.StringValue(d.IPv4Mode.String()), Address: tools.StringOrNull(d.IPv4Address), Prefix: tools.StringToInt64Null(d.IPv4Prefix), Gateway: tools.StringOrNull(d.IPv4Gateway), DHCPHostname: tools.StringOrNull(d.DHCPHostname), AliasAddress: tools.StringOrNull(d.DHCPAliasAddress), AliasPrefix: tools.StringToInt64Null(d.DHCPAliasPrefix), RejectFrom: tools.StringOrNull(d.DHCPRejectFrom)}
+	address, prefix := splitAssignmentAddress(d.IPv4Address, d.IPv4Prefix)
+	return &assignmentIPv4Model{Mode: types.StringValue(assignmentMode(d.IPv4Type4.String(), d.IPv4Mode.String())), Address: tools.StringOrNull(address), Prefix: tools.StringToInt64Null(prefix), Gateway: tools.StringOrNull(d.IPv4Gateway.String()), DHCPHostname: tools.StringOrNull(d.DHCPHostname), AliasAddress: tools.StringOrNull(d.DHCPAliasAddress), AliasPrefix: tools.StringToInt64Null(d.DHCPAliasPrefix), RejectFrom: tools.StringOrNull(joinNonEmpty(d.DHCPRejectFrom))}
 }
 
 func assignmentIPv6FromStruct(d *apiinterfaces.Assignment) *assignmentIPv6Model {
-	return &assignmentIPv6Model{Mode: types.StringValue(d.IPv6Mode.String()), Address: tools.StringOrNull(d.IPv6Address), Prefix: tools.StringToInt64Null(d.IPv6Prefix), Gateway: tools.StringOrNull(d.IPv6Gateway), IAPDLength: tools.StringToInt64Null(d.DHCP6IAPDLength), IAPDSendHint: types.BoolValue(tools.StringToBool(d.DHCP6IAPDSendHint)), PrefixOnly: types.BoolValue(tools.StringToBool(d.DHCP6PrefixOnly)), UseIPv4Interface: types.BoolValue(tools.StringToBool(d.DHCP6UseIPv4Interface)), VLANPriority: tools.StringToInt64Null(d.DHCP6VLANPriority), TrackInterface: tools.StringOrNull(d.Track6Interface), TrackPrefixID: tools.StringToInt64Null(d.Track6PrefixID), TrackAssociatedPD: tools.StringToInt64Null(d.Track6AssociatedPD)}
+	address, prefix := splitAssignmentAddress(d.IPv6Address, d.IPv6Prefix)
+	return &assignmentIPv6Model{Mode: types.StringValue(assignmentMode(d.IPv6Mode.String(), "")), Address: tools.StringOrNull(address), Prefix: tools.StringToInt64Null(prefix), Gateway: tools.StringOrNull(d.IPv6Gateway.String()), IAPDLength: assignmentIAPDLength(d.DHCP6IAPDLength.String()), IAPDSendHint: types.BoolValue(tools.StringToBool(d.DHCP6IAPDSendHint)), PrefixOnly: types.BoolValue(tools.StringToBool(d.DHCP6PrefixOnly)), UseIPv4Interface: types.BoolValue(tools.StringToBool(d.DHCP6UseIPv4Interface)), VLANPriority: tools.StringToInt64Null(d.DHCP6VLANPriority.String()), TrackInterface: tools.StringOrNull(d.Track6Interface.String()), TrackPrefixID: assignmentInt64(d.Track6PrefixID), TrackAssociatedPD: tools.StringToInt64Null(d.Track6AssociatedPD)}
 }
 
 func convertAssignmentStructToResourceSchema(d *apiinterfaces.Assignment, id string, allowReaddress types.Bool) *assignmentResourceModel {
