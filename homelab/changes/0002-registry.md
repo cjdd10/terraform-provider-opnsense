@@ -176,9 +176,9 @@ picks an existing or a new `gh-pages`.
 | User ID | `terraform-provider-opnsense (cjdd10 release signing)` and the account's GitHub noreply address |
 
 The owner created it on 2026-11-30 with the homelab repo's
-`provider-signing-key.sh`, which put the private half in this repo's Actions
-secrets (`GPG_PRIVATE_KEY`, `PASSPHRASE`), a backup in SOPS, and wrote this
-file.
+`opnsense/scripts/provider-signing-key.sh`, which put the private half in
+this repo's Actions secrets (`GPG_PRIVATE_KEY`, `PASSPHRASE`), a backup in
+SOPS, and wrote this file.
 
 **How the pieces relate.** A GPG key is a pair: the private half makes
 signatures, the public half checks them. A *fingerprint* is a hash of the

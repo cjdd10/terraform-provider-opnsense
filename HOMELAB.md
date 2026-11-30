@@ -106,7 +106,7 @@ Two jobs run, in order:
 
 Details: [homelab/registry/README.md](homelab/registry/README.md). The key
 itself, its backup and the Pages setup are on the homelab side
-(`_uncategorized/provider-registry.md` in the homelab repo).
+(`opnsense/docs/terraform-provider-registry.md` in the homelab repo).
 
 ### GitHub Actions on this fork
 
