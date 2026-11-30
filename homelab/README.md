@@ -30,6 +30,7 @@ Numbered in the order the PRs were opened.
 | [0006](changes/0006-acme-cloudflare.md) | [#6](https://github.com/cjdd10/terraform-provider-opnsense/pull/6), [opnsense-go#2](https://github.com/cjdd10/opnsense-go/pull/2) | ACME: Cloudflare DNS-01 validations (write-only token), three more action types |
 | [0007](changes/0007-haproxy-errorfiles-forwarding.md) | [#7](https://github.com/cjdd10/terraform-provider-opnsense/pull/7), [opnsense-go#3](https://github.com/cjdd10/opnsense-go/pull/3) | HAProxy: error-file resource and links, backend forwarding headers, `path*` ACL values |
 | [0008](changes/0008-interface-assignments-26-7-6.md) | [#8](https://github.com/cjdd10/terraform-provider-opnsense/pull/8), [opnsense-go#4](https://github.com/cjdd10/opnsense-go/pull/4) | Interface assignments: read OPNsense 26.7.6+, refuse writes on it at plan time |
+| [0009](changes/0009-upkeep.md) | [#9](https://github.com/cjdd10/terraform-provider-opnsense/pull/9) | Docs: what follows a biptec sync (release, workflows, the homelab's pin) |
 
 ## The registry
 

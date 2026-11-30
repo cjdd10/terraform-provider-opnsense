@@ -76,6 +76,24 @@ in the files this fork changes: [go.mod](go.mod) and `go.sum` (keep the
 `homelab/registry` line in `python-test`). Sync `opnsense-go` first if the new biptec provider needs a newer
 client.
 
+After the merge into `homelab`:
+
+1. **Release** `v<new biptec version>-cjdd.1` (**Actions → Release**; `n`
+   restarts at 1 with each biptec release).
+2. **Disable** any of biptec's VM workflows that the sync's push to `main`
+   just ran (and so registered): the loop in
+   [GitHub Actions on this fork](#github-actions-on-this-fork).
+3. **The homelab:** a pull request moving `opnsense/terraform` to the new pin,
+   with the lock file remade (`rm .terraform.lock.hcl`, then
+   `tofu providers lock` for the three platforms). Its plan must show no
+   changes; a diff there is a biptec change in defaults or reads to look at
+   before merging.
+
+The homelab's monthly update round checks for a new biptec release
+(`opnsense/docs/terraform-provider-registry.md` → Upkeep in the homelab
+repo). Sending a fix of ours to biptec is optional, and the owner's call each
+time.
+
 ## Building and testing
 
 Go comes from [mise.toml](mise.toml) (`mise install`). Then, as in AGENTS.md:
